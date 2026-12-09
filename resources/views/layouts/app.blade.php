@@ -193,6 +193,10 @@
                                class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.logs') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
                                 Log Audit Sistem
                             </a>
+                            <a href="{{ route('system.db-logs') }}"
+                               class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.db-logs') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
+                                Log Trigger Database
+                            </a>
                             <a href="{{ route('system.backup') }}"
                                class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.backup') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
                                 Cadangan Database

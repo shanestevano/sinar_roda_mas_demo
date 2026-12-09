@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\DatabaseAuditLog;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -93,5 +94,26 @@ class SystemController extends Controller
         }
 
         return back()->with('error', 'File database SQLite tidak ditemukan untuk diunduh.');
+    }
+
+    /**
+     * View row-level database audit logs captured automatically by SQL triggers.
+     */
+    public function dbLogs(Request $request): View
+    {
+        $query = DatabaseAuditLog::query()->latest('id');
+
+        if ($request->filled('table')) {
+            $query->where('table_name', $request->string('table')->toString());
+        }
+
+        if ($request->filled('event')) {
+            $query->where('event_type', $request->string('event')->toString());
+        }
+
+        $logs = $query->paginate(25)->withQueryString();
+        $tables = ['tires', 'transactions', 'inbounds', 'users', 'settings'];
+
+        return view('system.db_logs', compact('logs', 'tables'));
     }
 }

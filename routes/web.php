@@ -76,6 +76,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/system/logs', [SystemController::class, 'logs'])->name('system.logs');
         Route::post('/system/logs/clear', [SystemController::class, 'clearLogs'])->name('system.logs.clear');
+        Route::get('/system/db-logs', [SystemController::class, 'dbLogs'])->name('system.db-logs');
 
         Route::get('/system/backup', [SystemController::class, 'backup'])->name('system.backup');
         Route::get('/system/backup/download', [SystemController::class, 'downloadBackup'])->name('system.backup.download');
