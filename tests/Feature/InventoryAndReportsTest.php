@@ -179,4 +179,47 @@ class InventoryAndReportsTest extends TestCase
         $response = $this->actingAs($this->gudang)->get('/reports/sales');
         $response->assertStatus(403);
     }
+
+    public function test_gudang_can_render_edit_page_and_update_tire(): void
+    {
+        $tire = Tire::create([
+            'sku' => 'TIR-EDIT-001',
+            'barcode' => '899000111222',
+            'brand' => 'Bridgestone',
+            'pattern' => 'Turanza T005A',
+            'size_display' => '205/55 R16',
+            'type' => 'Tubeless / Passenger Car',
+            'cost_price' => 950000,
+            'selling_price' => 1150000,
+            'stock' => 6,
+            'min_stock' => 2,
+            'is_active' => true,
+        ]);
+
+        $this->actingAs($this->gudang)
+            ->get("/products/{$tire->id}/edit")
+            ->assertStatus(200)
+            ->assertSee('TIR-EDIT-001');
+
+        $this->actingAs($this->gudang)
+            ->put("/products/{$tire->id}", [
+                'sku' => 'TIR-EDIT-001',
+                'barcode' => '899000111222',
+                'brand' => 'Bridgestone',
+                'pattern' => 'Turanza T005A Updated',
+                'size_display' => '205/55 R16',
+                'type' => 'Tubeless / Passenger Car',
+                'cost_price' => 950000,
+                'selling_price' => 1200000,
+                'min_stock' => 2,
+                'is_active' => 1,
+            ])
+            ->assertRedirect(route('products.index'));
+
+        $this->assertDatabaseHas('tires', [
+            'id' => $tire->id,
+            'pattern' => 'Turanza T005A Updated',
+            'selling_price' => 1200000,
+        ]);
+    }
 }

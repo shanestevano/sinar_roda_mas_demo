@@ -20,7 +20,7 @@ class UserController extends Controller
         }
 
         if ($request->filled('search')) {
-            $s = $request->input('search');
+            $s = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string) $request->input('search')));
             $query->where(function ($q) use ($s) {
                 $q->where('name', 'like', "%{$s}%")
                     ->orWhere('email', 'like', "%{$s}%")
@@ -68,6 +68,10 @@ class UserController extends Controller
             'phone' => ['nullable', 'string', 'max:30'],
             'void_pin' => ['nullable', 'string', 'max:10'],
         ]);
+
+        if (blank($validated['void_pin'] ?? null)) {
+            unset($validated['void_pin']);
+        }
 
         $user->update($validated);
         ActivityLog::record('UPDATE_USER', "Memperbarui akun pengguna: {$user->name} ({$user->role})");

@@ -10,12 +10,15 @@ use App\Models\Tire;
 use App\Models\Transaction;
 use App\Models\TransactionItem;
 use App\Models\User;
+use App\Services\ErrorReportingService;
 use Carbon\Carbon;
 use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\View\View;
 
 class PosController extends Controller
@@ -99,7 +102,7 @@ class PosController extends Controller
             'items' => ['required', 'array', 'min:1'],
             'items.*.tire_id' => ['required', 'exists:tires,id'],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
-            'items.*.unit_price' => ['required', 'numeric', 'min:0'],
+            'items.*.unit_price' => ['nullable', 'numeric', 'min:0'],
         ]);
 
         $user = $request->user();
@@ -146,12 +149,17 @@ class PosController extends Controller
                         throw new Exception("Data ban ID {$itemData['tire_id']} tidak ditemukan.");
                     }
 
+                    if (! $tire->is_active) {
+                        throw new Exception("Ban {$tire->brand} {$tire->pattern} sudah diarsipkan dan tidak dapat dijual.");
+                    }
+
                     $qtyRequested = (int) $itemData['quantity'];
                     if ($tire->stock < $qtyRequested) {
                         throw new Exception("Stok untuk {$tire->brand} {$tire->pattern} ({$tire->size_display}) tidak mencukupi! Sisa: {$tire->stock}, Diminta: {$qtyRequested}");
                     }
 
-                    $unitPrice = (float) $itemData['unit_price'];
+                    // Always enforce authoritative selling_price from the database
+                    $unitPrice = (float) $tire->selling_price;
                     $itemSubtotal = $unitPrice * $qtyRequested;
                     $subtotal += $itemSubtotal;
 
@@ -165,6 +173,9 @@ class PosController extends Controller
                 }
 
                 $discount = (float) ($validated['discount_amount'] ?? 0);
+                if ($discount > $subtotal) {
+                    throw new Exception('Nominal diskon tidak boleh melebihi subtotal transaksi.');
+                }
                 $grandTotal = max(0, $subtotal - $discount);
                 $amountPaid = (float) $validated['amount_paid'];
 
@@ -254,6 +265,11 @@ class PosController extends Controller
                 'receipt_url' => route('pos.receipt', $transaction->id),
             ]);
         } catch (Exception $e) {
+            app(ErrorReportingService::class)->report($e, $request, [
+                'payment_method' => $validated['payment_method'] ?? null,
+                'items_count' => count($validated['items'] ?? []),
+            ], 'error', 'POS');
+
             return response()->json([
                 'success' => false,
                 'message' => $e->getMessage(),
@@ -264,8 +280,13 @@ class PosController extends Controller
     /**
      * Printable thermal receipt view
      */
-    public function receipt(Transaction $transaction): View
+    public function receipt(Request $request, Transaction $transaction): View
     {
+        $user = $request->user();
+        if ($user->role === 'kasir' && $transaction->user_id !== $user->id) {
+            abort(403, 'Anda tidak memiliki izin untuk melihat struk transaksi kasir lain.');
+        }
+
         $transaction->load(['items.tire.rackLocation', 'user', 'voidedByUser']);
         $storeName = Setting::get('store_name', 'Sinar Roda Mas');
         $storeTagline = Setting::get('store_tagline', 'Pusat Ban & Servis Otomotif');
@@ -298,20 +319,61 @@ class PosController extends Controller
         }
 
         $user = $request->user();
+        if ($user->role === 'kasir' && $transaction->user_id !== $user->id) {
+            abort(403, 'Anda tidak memiliki izin untuk membatalkan transaksi kasir lain.');
+        }
+
+        $voidThrottleKey = "void:{$user->id}:{$request->ip()}";
+        if (RateLimiter::tooManyAttempts($voidThrottleKey, 5)) {
+            $seconds = RateLimiter::availableIn($voidThrottleKey);
+
+            return response()->json([
+                'success' => false,
+                'message' => "Terlalu banyak percobaan PIN void. Coba lagi dalam {$seconds} detik.",
+            ], 429);
+        }
+
         $enteredPin = trim($validated['pin']);
 
-        // Check PIN against Owner or Admin or default_void_pin
-        $defaultPin = Setting::get('default_void_pin', '123456');
-        $ownerUser = User::whereIn('role', ['owner', 'admin'])->where('void_pin', $enteredPin)->first();
+        // Verify PIN only against active owner/admin supervisors or an explicitly configured system PIN
+        $defaultPin = Setting::get('default_void_pin');
+        $pinMatchesDefault = is_string($defaultPin) && $defaultPin !== '' && (
+            Hash::isHashed($defaultPin)
+                ? Hash::check($enteredPin, $defaultPin)
+                : hash_equals($defaultPin, $enteredPin)
+        );
 
-        $pinIsValid = ($enteredPin === $defaultPin) || ($ownerUser !== null) || ($user->void_pin === $enteredPin);
+        $supervisorMatched = User::whereIn('role', ['owner', 'admin'])
+            ->where('is_active', true)
+            ->whereNotNull('void_pin')
+            ->get()
+            ->contains(function (User $supervisor) use ($enteredPin): bool {
+                $stored = (string) $supervisor->void_pin;
+
+                return Hash::isHashed($stored)
+                    ? Hash::check($enteredPin, $stored)
+                    : hash_equals($stored, $enteredPin);
+            });
+
+        $pinIsValid = $pinMatchesDefault || $supervisorMatched;
 
         if (! $pinIsValid) {
+            RateLimiter::hit($voidThrottleKey, 60);
+            app(ErrorReportingService::class)->logMessage(
+                'warning',
+                "Percobaan PIN void ditolak pada invoice {$transaction->invoice_number}",
+                ['transaction_id' => $transaction->id, 'pin' => $enteredPin],
+                $request,
+                'POS'
+            );
+
             return response()->json([
                 'success' => false,
                 'message' => 'PIN Keamanan salah! Pembatalan transaksi membutuhkan PIN Otorisasi Supervisor/Owner.',
             ], 403);
         }
+
+        RateLimiter::clear($voidThrottleKey);
 
         try {
             DB::transaction(function () use ($transaction, $user, $validated) {
@@ -390,7 +452,7 @@ class PosController extends Controller
         }
 
         if ($request->filled('search')) {
-            $search = $request->input('search');
+            $search = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string) $request->input('search')));
             $query->where(function ($q) use ($search) {
                 $q->where('invoice_number', 'like', "%{$search}%")
                     ->orWhere('customer_name', 'like', "%{$search}%")

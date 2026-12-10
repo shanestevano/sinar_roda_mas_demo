@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\RoleMiddleware;
+use App\Http\Middleware\SecurityHeadersMiddleware;
+use App\Services\ErrorReportingService;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,6 +16,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
+        $middleware->append(SecurityHeadersMiddleware::class);
         $middleware->alias([
             'role' => RoleMiddleware::class,
         ]);
@@ -23,6 +26,8 @@ $app = Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
         $exceptions->report(function (\Throwable $e): void {
+            app(ErrorReportingService::class)->report($e);
+
             if (getenv('VERCEL') || isset($_ENV['VERCEL']) || isset($_SERVER['VERCEL'])) {
                 error_log(sprintf(
                     '[VERCEL_ERR] %s: %s in %s:%d',

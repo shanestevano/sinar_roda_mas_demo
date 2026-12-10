@@ -165,11 +165,11 @@ class ReportController extends Controller
 
             foreach ($transactions as $tx) {
                 fputcsv($output, [
-                    $tx->invoice_number,
+                    $this->sanitizeCsvCell($tx->invoice_number),
                     $tx->created_at->format('d/m/Y H:i'),
-                    $tx->user ? $tx->user->name : '-',
-                    $tx->customer_name,
-                    $tx->vehicle_plate ?: '-',
+                    $this->sanitizeCsvCell($tx->user ? $tx->user->name : '-'),
+                    $this->sanitizeCsvCell($tx->customer_name),
+                    $this->sanitizeCsvCell($tx->vehicle_plate ?: '-'),
                     strtoupper($tx->payment_method),
                     $tx->total_cost,
                     $tx->grand_total,
@@ -200,15 +200,15 @@ class ReportController extends Controller
             foreach ($mutations as $m) {
                 fputcsv($output, [
                     $m->created_at->format('d/m/Y H:i'),
-                    $m->tire ? $m->tire->sku : '-',
-                    $m->tire ? "{$m->tire->brand} {$m->tire->pattern} ({$m->tire->size_display})" : '-',
-                    $m->type_name,
+                    $this->sanitizeCsvCell($m->tire ? $m->tire->sku : '-'),
+                    $this->sanitizeCsvCell($m->tire ? "{$m->tire->brand} {$m->tire->pattern} ({$m->tire->size_display})" : '-'),
+                    $this->sanitizeCsvCell($m->type_name),
                     $m->quantity,
                     $m->stock_before,
                     $m->stock_after,
-                    $m->reference_type ? "{$m->reference_type} #{$m->reference_id}" : '-',
-                    $m->user ? $m->user->name : '-',
-                    $m->notes ?: '-',
+                    $this->sanitizeCsvCell($m->reference_type ? "{$m->reference_type} #{$m->reference_id}" : '-'),
+                    $this->sanitizeCsvCell($m->user ? $m->user->name : '-'),
+                    $this->sanitizeCsvCell($m->notes ?: '-'),
                 ]);
             }
 
@@ -216,5 +216,22 @@ class ReportController extends Controller
         };
 
         return response()->stream($callback, 200, $headers);
+    }
+
+    /**
+     * Neutralize spreadsheet formula injection characters in exported text cells.
+     */
+    private function sanitizeCsvCell(mixed $value): mixed
+    {
+        if (! is_string($value) || $value === '' || is_numeric($value)) {
+            return $value;
+        }
+
+        $firstChar = $value[0];
+        if (in_array($firstChar, ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'" . $value;
+        }
+
+        return $value;
     }
 }

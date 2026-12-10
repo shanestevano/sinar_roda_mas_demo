@@ -64,6 +64,15 @@ class ShiftController extends Controller
 
     public function closeShift(Request $request, CashierShift $shift): RedirectResponse
     {
+        $user = $request->user();
+        if ($shift->user_id !== $user->id && ! in_array($user->role, ['owner', 'admin'], true)) {
+            abort(403, 'Anda tidak memiliki izin untuk menutup shift kasir lain.');
+        }
+
+        if (! $shift->isOpen()) {
+            return back()->with('error', 'Shift kasir ini sudah ditutup sebelumnya.');
+        }
+
         $validated = $request->validate([
             'actual_cash' => ['required', 'numeric', 'min:0'],
             'notes' => ['nullable', 'string', 'max:255'],

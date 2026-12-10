@@ -57,9 +57,9 @@
                     <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1">
                         PIN Otorisasi Void Default
                     </label>
-                    <input type="password" name="default_void_pin" value="{{ $settings['default_void_pin']->value ?? '123456' }}" maxlength="10"
-                           class="w-48 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white font-mono text-center tracking-widest text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
-                    <span class="text-[10px] text-slate-500 block mt-1">PIN universal untuk pembatalan transaksi kasir (Default: 123456)</span>
+                    <input type="password" name="default_void_pin" value="" maxlength="20" placeholder="••••••"
+                           class="w-48 px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 font-mono text-center tracking-widest text-sm focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                    <span class="text-[10px] text-slate-500 block mt-1">Kosongkan jika tidak ingin mengubah PIN otorisasi void saat ini</span>
                 </div>
             </div>
 

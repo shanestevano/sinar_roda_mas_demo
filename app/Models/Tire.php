@@ -121,7 +121,7 @@ class Tire extends Model
             return $query;
         }
 
-        $cleanedTerm = trim($term);
+        $cleanedTerm = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($term));
 
         return $query->where(function (Builder $q) use ($cleanedTerm) {
             $q->where('sku', 'like', "%{$cleanedTerm}%")

@@ -27,13 +27,13 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Kode SKU Ban *</label>
                         <input type="text" name="sku" value="{{ old('sku', $tire->sku) }}" required
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-mono uppercase focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-mono uppercase focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Nomor Barcode Fisik</label>
                         <input type="text" name="barcode" value="{{ old('barcode', $tire->barcode) }}"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-mono focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
                     </div>
                 </div>
             </div>
@@ -47,7 +47,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Merk / Brand Ban *</label>
                         <input type="text" name="brand" value="{{ old('brand', $tire->brand) }}" list="brandList" required
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
                         <datalist id="brandList">
                             @foreach($brands as $b)
                                 <option value="{{ $b }}"></option>
@@ -58,7 +58,7 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Seri / Tipe Kembangan (Pattern) *</label>
                         <input type="text" name="pattern" value="{{ old('pattern', $tire->pattern) }}" required
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs focus:ring-1 focus:ring-blue-500 focus:border-blue-500">
                     </div>
 
                     <div>
@@ -76,25 +76,25 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Lebar (Width mm)</label>
                         <input type="number" name="width" value="{{ old('width', $tire->width) }}"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Aspek Rasio (%)</label>
                         <input type="number" name="aspect_ratio" value="{{ old('aspect_ratio', $tire->aspect_ratio) }}"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Ukuran Ring (Rim ")</label>
                         <input type="number" name="rim_size" value="{{ old('rim_size', $tire->rim_size) }}"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Format Tampilan Ukuran *</label>
                         <input type="text" name="size_display" value="{{ old('size_display', $tire->size_display) }}" required
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-mono font-bold">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-mono font-bold">
                     </div>
                 </div>
 
@@ -102,13 +102,13 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Kode DOT Produksi (4 Digit)</label>
                         <input type="text" name="dot_code" value="{{ old('dot_code', $tire->dot_code) }}" maxlength="4"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-mono">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-mono">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Tahun Produksi DOT</label>
                         <input type="number" name="dot_year" value="{{ old('dot_year', $tire->dot_year) }}"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-mono">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-mono">
                     </div>
                 </div>
             </div>
@@ -122,19 +122,19 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Modal / HPP (Rp) *</label>
                         <input type="number" name="cost_price" value="{{ old('cost_price', (float)$tire->cost_price) }}" required min="0"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-bold">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-bold">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Harga Jual Toko (Rp) *</label>
                         <input type="number" name="selling_price" value="{{ old('selling_price', (float)$tire->selling_price) }}" required min="0"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs font-bold">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs font-bold">
                     </div>
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Batas Minimum Peringatan</label>
                         <input type="number" name="min_stock" value="{{ old('min_stock', $tire->min_stock) }}" required min="1"
-                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs">
+                               class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs">
                     </div>
                 </div>
 
@@ -171,7 +171,7 @@
                 <div class="mt-4">
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Catatan Tambahan</label>
                     <input type="text" name="notes" value="{{ old('notes', $tire->notes) }}"
-                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-white text-xs">
+                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-xs">
                 </div>
             </div>
 

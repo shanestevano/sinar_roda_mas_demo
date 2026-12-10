@@ -26,14 +26,14 @@
             @csrf
             <div>
                 <label for="email" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Email Akun</label>
-                <input type="email" id="email" name="email" value="{{ old('email', 'admin@sinarrodamas.com') }}" required autofocus
+                <input type="email" id="email" name="email" value="{{ old('email', app()->environment('local') ? 'admin@sinarrodamas.com' : '') }}" required autofocus
                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition text-xs"
                     placeholder="nama@sinarrodamas.com">
             </div>
 
             <div>
                 <label for="password" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">Kata Sandi</label>
-                <input type="password" id="password" name="password" value="password" required
+                <input type="password" id="password" name="password" value="{{ app()->environment('local') ? 'password' : '' }}" required
                     class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 focus:bg-white transition text-xs"
                     placeholder="••••••••">
             </div>
@@ -43,7 +43,9 @@
                     <input type="checkbox" name="remember" class="rounded border-slate-300 text-blue-600 focus:ring-blue-500">
                     <span>Ingat saya di perangkat ini</span>
                 </label>
-                <span class="text-slate-400">Default: password</span>
+                @if (app()->environment('local'))
+                    <span class="text-slate-400">Default: password</span>
+                @endif
             </div>
 
             <button type="submit"
@@ -55,7 +57,8 @@
             </button>
         </form>
 
-        <!-- Quick Demo Switcher (4 Peran RBAC) -->
+        @if (app()->environment('local'))
+        <!-- Quick Demo Switcher (4 Peran RBAC - Local Only) -->
         <div class="mt-6 pt-5 border-t border-slate-100">
             <p class="text-[11px] font-semibold text-slate-400 text-center uppercase tracking-wider mb-3">
                 Simulasi Akses Peran Pengguna (1-Click Login):
@@ -98,5 +101,6 @@
                 </a>
             </div>
         </div>
+        @endif
     </div>
 </x-guest-layout>

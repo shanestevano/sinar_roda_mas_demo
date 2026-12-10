@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
 use App\Models\DatabaseAuditLog;
+use App\Models\ErrorLog;
+use App\Services\ErrorReportingService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -115,5 +117,56 @@ class SystemController extends Controller
         $tables = ['tires', 'transactions', 'inbounds', 'users', 'settings'];
 
         return view('system.db_logs', compact('logs', 'tables'));
+    }
+
+    /**
+     * Display structured application error logs captured by ErrorReportingService.
+     */
+    public function errorReports(Request $request): View
+    {
+        $query = ErrorLog::with('user')->latest('id');
+
+        if ($request->filled('level')) {
+            $query->where('level', $request->string('level')->toString());
+        }
+
+        if ($request->filled('module')) {
+            $query->where('module', $request->string('module')->toString());
+        }
+
+        if ($request->input('status') === 'unresolved') {
+            $query->where('is_resolved', false);
+        } elseif ($request->input('status') === 'resolved') {
+            $query->where('is_resolved', true);
+        }
+
+        $errorLogs = $query->paginate(20)->withQueryString();
+        $totalCount = ErrorLog::count();
+        $unresolvedCount = ErrorLog::where('is_resolved', false)->count();
+        $resolvedCount = $totalCount - $unresolvedCount;
+
+        return view('system.error_reports', compact('errorLogs', 'totalCount', 'unresolvedCount', 'resolvedCount'));
+    }
+
+    /**
+     * Mark an error report entry as resolved.
+     */
+    public function resolveErrorReport(ErrorLog $errorLog, ErrorReportingService $reportingService): RedirectResponse
+    {
+        $reportingService->markResolved($errorLog);
+        ActivityLog::record('RESOLVE_ERROR_LOG', "Menandai laporan error #{$errorLog->id} sebagai selesai.");
+
+        return back()->with('success', "Laporan error #{$errorLog->id} berhasil ditandai selesai.");
+    }
+
+    /**
+     * Clear all stored error reports from the database.
+     */
+    public function clearErrorReports(): RedirectResponse
+    {
+        ErrorLog::query()->delete();
+        ActivityLog::record('CLEAR_ERROR_REPORTS', 'Membersihkan seluruh riwayat Error Reporting Service di database.');
+
+        return redirect()->route('system.error-reports')->with('success', 'Seluruh riwayat error reporting berhasil dibersihkan.');
     }
 }

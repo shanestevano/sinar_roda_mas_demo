@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\ErrorReportingService;
 use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -35,6 +36,12 @@ class RoleMiddleware
         }
 
         if (! in_array($user->role, $roles)) {
+            app(ErrorReportingService::class)->logMessage(
+                'warning',
+                'HTTP 403 Forbidden: Akses ditolak untuk peran (' . strtoupper($user->role) . ').',
+                ['required_roles' => $roles],
+                $request
+            );
             abort(403, 'Akses Ditolak. Anda tidak memiliki izin untuk mengakses halaman ini.');
         }
 

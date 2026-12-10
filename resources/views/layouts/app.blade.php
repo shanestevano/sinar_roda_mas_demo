@@ -193,6 +193,10 @@
                                class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.logs') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
                                 Log Audit Sistem
                             </a>
+                            <a href="{{ route('system.error-reports') }}"
+                               class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.error-reports') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
+                                Error Reporting Service
+                            </a>
                             <a href="{{ route('system.db-logs') }}"
                                class="block px-3 py-2 rounded-lg font-medium transition {{ request()->routeIs('system.db-logs') ? 'text-white bg-blue-600 font-semibold' : 'text-slate-400 hover:text-white hover:bg-slate-800/50' }}">
                                 Log Trigger Database
@@ -256,7 +260,8 @@
 
                 <!-- Role Switcher & User Status -->
                 <div class="flex items-center gap-3">
-                    <!-- Quick Demo Role Switcher Dropdown -->
+                    @if (app()->environment('local'))
+                    <!-- Quick Demo Role Switcher Dropdown (Local Only) -->
                     <div class="relative" x-data="{ open: false }">
                         <button @click="open = !open"
                                 class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-xs text-slate-700 transition">
@@ -306,6 +311,16 @@
                             </a>
                         </div>
                     </div>
+                    @else
+                    <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+                        <span class="w-2 h-2 rounded-full
+                            {{ auth()->user()->role === 'admin' ? 'bg-rose-500' : '' }}
+                            {{ auth()->user()->role === 'owner' ? 'bg-purple-500' : '' }}
+                            {{ auth()->user()->role === 'gudang' ? 'bg-sky-500' : '' }}
+                            {{ auth()->user()->role === 'kasir' ? 'bg-emerald-500' : '' }}"></span>
+                        <span class="font-semibold text-slate-800">Peran: {{ ucfirst(auth()->user()->role) }}</span>
+                    </div>
+                    @endif
                 </div>
             </header>
 

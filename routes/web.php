@@ -30,9 +30,13 @@ Route::middleware('auth')->group(function () {
     // Shared Dashboard (tailored per role)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Receipt print & Barcode print (accessible to users who process or inspect them)
-    Route::get('/pos/receipt/{transaction}', [PosController::class, 'receipt'])->name('pos.receipt');
-    Route::get('/products/{tire}/barcode', [ProductController::class, 'barcode'])->name('products.barcode');
+    // Receipt print (restricted to kasir/owner/admin; ownership checked in controller) and Barcode print
+    Route::get('/pos/receipt/{transaction}', [PosController::class, 'receipt'])
+        ->middleware('role:kasir,owner')
+        ->name('pos.receipt');
+    Route::get('/products/{tire}/barcode', [ProductController::class, 'barcode'])
+        ->middleware('role:gudang,kasir,owner')
+        ->name('products.barcode');
 
     // Modul Kasir (POS)
     Route::middleware('role:kasir,owner')->group(function () {
@@ -50,7 +54,9 @@ Route::middleware('auth')->group(function () {
 
     // Modul Inventaris & Gudang
     Route::middleware('role:gudang')->group(function () {
-        Route::resource('products', ProductController::class);
+        Route::resource('products', ProductController::class)
+            ->except(['show'])
+            ->parameters(['products' => 'tire']);
         Route::post('/products/{tire}/adjust', [ProductController::class, 'adjustStock'])->name('products.adjust');
         Route::resource('inbounds', InboundController::class)->only(['index', 'create', 'store', 'show']);
         Route::resource('suppliers', SupplierController::class);
@@ -67,7 +73,7 @@ Route::middleware('auth')->group(function () {
 
     // Modul Manajemen Sistem (Admin)
     Route::middleware('role:admin')->group(function () {
-        Route::resource('users', UserController::class)->except(['create', 'show', 'edit']);
+        Route::resource('users', UserController::class)->except(['create', 'show', 'edit', 'destroy']);
         Route::post('/users/{user}/toggle', [UserController::class, 'toggleActive'])->name('users.toggle');
         Route::post('/users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
 
@@ -76,6 +82,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/system/logs', [SystemController::class, 'logs'])->name('system.logs');
         Route::post('/system/logs/clear', [SystemController::class, 'clearLogs'])->name('system.logs.clear');
+        Route::get('/system/error-reports', [SystemController::class, 'errorReports'])->name('system.error-reports');
+        Route::post('/system/error-reports/{errorLog}/resolve', [SystemController::class, 'resolveErrorReport'])->name('system.error-reports.resolve');
+        Route::post('/system/error-reports/clear', [SystemController::class, 'clearErrorReports'])->name('system.error-reports.clear');
         Route::get('/system/db-logs', [SystemController::class, 'dbLogs'])->name('system.db-logs');
 
         Route::get('/system/backup', [SystemController::class, 'backup'])->name('system.backup');
